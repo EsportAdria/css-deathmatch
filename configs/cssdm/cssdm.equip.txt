@@ -1,0 +1,85 @@
+"Equipment"
+{
+    "Rules"
+    {
+        "cssdm_ffa_enabled" "yes"
+        "mp_timelimit" "10"
+        "cssdm_force_mapchanges" "2"
+        "cssdm_respawn_wait" "0.75"
+        "cssdm_spawn_method" "preset"
+        "cssdm_spawn_protection" "yes"
+        "cssdm_prot_time" "2"
+        "cssdm_refill_ammo" "yes"
+        "cssdm_allow_c4" "no"
+        "cssdm_equipment_persistent" "yes"
+        "cssdm_bots_balance" "0"
+        "cssdm_ragdoll_time" "2"
+    }
+    "Settings"
+    {
+        "guns_command" "yes"
+    }
+    "Menus"
+    {
+        "primary" "yes"
+        "secondary" "yes"
+        "buy" "no"
+    }
+    "AutoItems"
+    {
+        "health" "100"
+        "armor" "100"
+        "helmet" "yes"
+        "flashbangs" "0"
+        "smokegrenade" "no"
+        "hegrenade" "no"
+        "defusekits" "no"
+        "nightvision" "no"
+    }
+    "BotItems"
+    {
+        "health" "100"
+        "armor" "100"
+        "helmet" "yes"
+        "flashbangs" "0"
+        "smokegrenade" "no"
+        "hegrenade" "no"
+        "defusekits" "no"
+        "ak47" "yes"
+        "m4a1" "yes"
+        "awp" "yes"
+        "galil" "yes"
+        "aug" "yes"
+        "deagle" "yes"
+    }
+    "SecondaryMenu"
+    {
+        "usp" "yes"
+        "glock" "yes"
+        "deagle" "yes"
+        "p228" "yes"
+        "elite" "yes"
+        "fiveseven" "yes"
+    }
+    "PrimaryMenu"
+    {
+        "m4a1" "yes"
+        "ak47" "yes"
+        "awp" "yes"
+        "scout" "yes"
+        "sg552" "yes"
+        "galil" "yes"
+        "famas" "yes"
+        "aug" "yes"
+        "m249" "yes"
+        "g3sg1" "yes"
+        "sg550" "yes"
+        "ump45" "yes"
+        "mp5navy" "yes"
+        "tmp" "yes"
+        "mac10" "yes"
+        "p90" "yes"
+        "m3" "yes"
+        "xm1014" "yes"
+    }
+}

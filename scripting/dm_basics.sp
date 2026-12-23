@@ -141,9 +141,9 @@ public void CvarChange_RefillAmmo(ConVar cvar, const char[] oldvalue, const char
 	{
 		HookEvent("weapon_reload", Event_CheckDepleted);
 		HookEvent("weapon_fire_on_empty", Event_CheckDepleted);
-	} else if (!cvar.BoolValue && g_AmmoHooks) {
-		UnhookEvent("weapon_reload", Event_CheckDepleted);
-		UnhookEvent("weapon_fire_on_empty", Event_CheckDepleted);
+		g_AmmoHooks = true;
+	} else if (!cvar.BoolValue) {
+		ShutdownAmmoHooks();
 	}
 }
 

@@ -148,9 +148,16 @@ public void OnConfigsExecuted()
 {
 	LoadDefaults();
 
-	if ((g_IsEnabled = LoadConfigFile("cfg/cssdm/cssdm.equip.txt")) == false)
+	char config[PLATFORM_MAX_PATH];
+	BuildPath(Path_SM, config, sizeof(config), "configs/cssdm/cssdm.equip.txt");
+	if (!FileExists(config))
 	{
-		LogError("[CSSDM] Could not find equipment file \"%s\"", "cfg/cssdm/cssdm.equip.txt");
+		strcopy(config, sizeof(config), "cfg/cssdm/cssdm.equip.txt");
+	}
+
+	if ((g_IsEnabled = LoadConfigFile(config)) == false)
+	{
+		LogError("[CSSDM] Could not find equipment file \"%s\"", config);
 		return;
 	}
 
@@ -838,6 +845,66 @@ void LoadDefaults()
 	g_AllowGunCommand = true;
 }
 
+/**
+ * Reads a weapon line: "weapon" "ak47", or "ak47" "yes" for a panel that
+ * cannot repeat a name.
+ */
+int KvGetWeaponLine(KeyValues kv)
+{
+	char key[64], value[64];
+	kv.GetSectionName(key, sizeof(key));
+	kv.GetString(NULL_STRING, value, sizeof(value));
+
+	if (StrEqual(key, "weapon"))
+	{
+		return DM_GetWeaponID(value);
+	}
+
+	return StrEqual(value, "yes") ? DM_GetWeaponID(key) : -1;
+}
+
+/** Sets the cvars in the "Rules" section, so one file holds every setting. */
+void LoadRules(KeyValues kv)
+{
+	if (!kv.GotoFirstSubKey(false))
+	{
+		return;
+	}
+
+	char name[64], value[64];
+	do
+	{
+		kv.GetSectionName(name, sizeof(name));
+		kv.GetString(NULL_STRING, value, sizeof(value));
+
+		if (strncmp(name, "cssdm_", 6) != 0 && !StrEqual(name, "mp_timelimit"))
+		{
+			LogError("[CSSDM] \"%s\" is not a deathmatch setting", name);
+			continue;
+		}
+
+		ConVar convar = FindConVar(name);
+		if (convar == null)
+		{
+			LogError("[CSSDM] Unknown setting \"%s\"", name);
+			continue;
+		}
+
+		if (StrEqual(value, "yes"))
+		{
+			value = "1";
+		}
+		else if (StrEqual(value, "no"))
+		{
+			value = "0";
+		}
+
+		convar.SetString(value);
+	} while (kv.GotoNextKey(false));
+
+	kv.GoBack();
+}
+
 bool LoadConfigFile(const char[] path)
 {
 	KeyValues kv = new KeyValues("Equipment");
@@ -848,6 +915,12 @@ bool LoadConfigFile(const char[] path)
 	}
 
 	char value[255];
+
+	if (kv.JumpToKey("Rules"))
+	{
+		LoadRules(kv);
+		kv.GoBack();
+	}
 
 	/* Load settings */
 	if (kv.JumpToKey("Settings"))
@@ -893,21 +966,7 @@ bool LoadConfigFile(const char[] path)
 			do
 			{
 				kv.GetSectionName(value, sizeof(value));
-				if (StrEqual(value, "weapon"))
-				{
-					kv.GetString(NULL_STRING, value, sizeof(value));
-					int index = DM_GetWeaponID(value);
-					if (index != -1)
-					{
-						DmWeaponType type = DM_GetWeaponType(index);
-						if (type == DmWeapon_Primary && g_BotPrimaryCount < CSSDM_MAX_WEAPONS)
-						{
-							g_BotPrimaryList[g_BotPrimaryCount++] = index;
-						} else if (type == DmWeapon_Secondary && g_BotSecondaryCount < CSSDM_MAX_WEAPONS) {
-							g_BotSecondaryList[g_BotSecondaryCount++] = index;
-						}
-					}
-				} else if (StrEqual(value, "armor")) {
+				if (StrEqual(value, "armor")) {
 					g_BotArmor = kv.GetNum(NULL_STRING, 100);
 				} else if (StrEqual(value, "helmet")) {
 					g_BotHelmets = KvGetYesOrNo(kv, NULL_STRING, true);
@@ -925,6 +984,18 @@ bool LoadConfigFile(const char[] path)
 					g_BotDecoy = KvGetYesOrNo(kv, NULL_STRING, false);
 				} else if (StrEqual(value, "taser")) {
 					g_BotTaser = KvGetYesOrNo(kv, NULL_STRING, true);
+				} else {
+					int index = KvGetWeaponLine(kv);
+					if (index == -1)
+						continue;
+
+					DmWeaponType type = DM_GetWeaponType(index);
+					if (type == DmWeapon_Primary && g_BotPrimaryCount < CSSDM_MAX_WEAPONS)
+					{
+						g_BotPrimaryList[g_BotPrimaryCount++] = index;
+					} else if (type == DmWeapon_Secondary && g_BotSecondaryCount < CSSDM_MAX_WEAPONS) {
+						g_BotSecondaryList[g_BotSecondaryCount++] = index;
+					}
 				}
 			} while (kv.GotoNextKey(false));
 			kv.GoBack();
@@ -942,15 +1013,10 @@ bool LoadConfigFile(const char[] path)
 		{
 			do
 			{
-				kv.GetSectionName(value, sizeof(value));
-				if (StrEqual(value, "weapon"))
+				int index = KvGetWeaponLine(kv);
+				if (index != -1 && DM_GetWeaponType(index) == DmWeapon_Secondary)
 				{
-					kv.GetString(NULL_STRING, value, sizeof(value));
-					int index = DM_GetWeaponID(value);
-					if (index != -1 && DM_GetWeaponType(index) == DmWeapon_Secondary)
-					{
-						g_SecondaryList[g_SecondaryCount++] = index;
-					}
+					g_SecondaryList[g_SecondaryCount++] = index;
 				}
 			} while (kv.GotoNextKey(false) && g_SecondaryCount < CSSDM_MAX_WEAPONS);
 			kv.GoBack();
@@ -968,15 +1034,10 @@ bool LoadConfigFile(const char[] path)
 		{
 			do
 			{
-				kv.GetSectionName(value, sizeof(value));
-				if (StrEqual(value, "weapon"))
+				int index = KvGetWeaponLine(kv);
+				if (index != -1 && DM_GetWeaponType(index) == DmWeapon_Primary)
 				{
-					kv.GetString(NULL_STRING, value, sizeof(value));
-					int index = DM_GetWeaponID(value);
-					if (index != -1 && DM_GetWeaponType(index) == DmWeapon_Primary)
-					{
-						g_PrimaryList[g_PrimaryCount++] = index;
-					}
+					g_PrimaryList[g_PrimaryCount++] = index;
 				}
 			} while (kv.GotoNextKey(false) && g_PrimaryCount < CSSDM_MAX_WEAPONS);
 			kv.GoBack();
