@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the release zip a CS:S server installs from the panel: the upstream
-# release with our equipment plugin and settings file.
+# release with the plugins changed here and our settings file.
 # Usage: scripts/build-release.sh <sourcemod dir> <upstream release tar.gz> <version> <output dir>
 # <sourcemod dir> is addons/sourcemod of a SourceMod 1.12 package.
 set -euo pipefail
@@ -13,8 +13,12 @@ base=$stage/addons/sourcemod
 # CS:S servers are 32-bit, and CS:GO has its own deathmatch plugin.
 rm -rf "$base/extensions/x64" "$base"/extensions/cssdm.ext.2.csgo.so "$stage/cfg/cssdm/spawns/csgo" "$stage/cfg/cssdm/cssdm.equip.txt"
 cd "$root/scripting"
-"$sm/scripting/spcomp64" dm_equipment.sp -i include -i "$sm/scripting/include" -o "$base/plugins/cssdm/dm_equipment.smx"
-find "$base/scripting" -name dm_equipment.sp -exec cp dm_equipment.sp {} \;
+# Every plugin source changed here has to be in this list.
+for plugin in dm_basics dm_equipment; do
+  [ -f "$base/plugins/cssdm/$plugin.smx" ]
+  "$sm/scripting/spcomp64" "$plugin.sp" -i include -i "$sm/scripting/include" -o "$base/plugins/cssdm/$plugin.smx"
+  find "$base/scripting" -name "$plugin.sp" -exec cp "$plugin.sp" {} \;
+done
 mkdir -p "$base/configs/cssdm"
 cp "$root/configs/cssdm/cssdm.equip.txt" "$base/configs/cssdm/"
 find "$stage" -exec touch -d "@$(git -C "$root" log -1 --format=%ct)" {} +

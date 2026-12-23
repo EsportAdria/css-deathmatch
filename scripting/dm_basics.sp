@@ -107,6 +107,7 @@ public void DM_OnStartup()
 {
 	RestartMapTimer();
 
+	ShutdownAmmoHooks();
 	g_AmmoHooks = cssdm_refill_ammo.BoolValue;
 	if (g_AmmoHooks && g_ActiveWepOffs > 0)
 	{
