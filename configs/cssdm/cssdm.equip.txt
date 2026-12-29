@@ -3,7 +3,7 @@
     "Rules"
     {
         "cssdm_ffa_enabled" "yes"
-        "mp_timelimit" "10"
+        "mp_timelimit" "15"
         "cssdm_force_mapchanges" "2"
         "cssdm_respawn_wait" "0.75"
         "cssdm_spawn_method" "preset"
