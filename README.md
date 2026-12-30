@@ -1,6 +1,6 @@
-# CS:S Deathmatch for the EsportAdria panel
+# CS:S Deathmatch for 5Stack panels
 
-Private copy of [alliedmodders/cssdm](https://github.com/alliedmodders/cssdm) (GPL, see `license.txt`). All credit for the plugin goes to David "BAILOPAN" Anderson, AlliedModders and the other names in `credits.txt`.
+Changed copy of [alliedmodders/cssdm](https://github.com/alliedmodders/cssdm) (GPL, see `license.txt`). All credit for the plugin goes to David "BAILOPAN" Anderson, AlliedModders and the other names in `credits.txt`.
 
 Changes here:
 
